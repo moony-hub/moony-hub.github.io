@@ -10,11 +10,9 @@ tags:
     - Pikachu
     - Web安全
     - 渗透测试
-image: cover.png
 ---
 
-SQL 注入是 Web 安全最经典的漏洞类型之一，核心成因是代码将用户输入直接拼接到 SQL 语句中执行，导致攻击者可以篡改查询逻辑、窃取数据库数据。本文完整梳理 Pikachu 靶场 SQL-Inject 模块的 10 个关卡，按「回显类 → 操作类 → 头部类 → 盲注类 → 绕过类」的顺序拆解原理、给出标准 Payload、标注踩坑点。为避免图片重复堆砌，每类注入只保留一张代表性截图。
-
+SQL 注入是 Web 安全最经典的漏洞类型之一，核心成因是代码将用户输入直接拼接到 SQL 语句中执行，导致攻击者可以篡改查询逻辑、窃取数据库数据。本文完整梳理 Pikachu 靶场 SQL-Inject 模块的 10 个关卡，按「回显类 → 操作类 → 头部类 → 盲注类 → 绕过类」的顺序拆解原理、给出标准 Payload、标注踩坑点。
 <!--more-->
 
 ## 一、基础回显类注入（联合查询）
@@ -42,7 +40,7 @@ POST 参数 `id` 提交：
 ```
 
 <!-- 截图位置：数字型注入 union 查询回显（本类唯一配图） -->
-![数字型注入联合查询效果](images/sql-post-numeric.png)
+![数字型注入联合查询效果](sql-post-numeric.png)
 
 #### 注意事项
 - 数字型注入不需要闭合单引号，直接在数字后拼接语句即可
@@ -146,7 +144,7 @@ test' and updatexml(1,concat(0x7e,database(),0x7e),1) and '
 ```
 
 <!-- 截图位置：insert 注入报错回显（本类唯一配图） -->
-![insert注入报错效果](images/sql-insert-update.png)
+![insert注入报错效果](sql-insert-update.png)
 
 #### 注意事项
 - INSERT/UPDATE 语句不能用 union 查询，优先使用报错注入
@@ -196,7 +194,7 @@ values('$userid','$ip','$useragent','$httpaccept','$port');
 也可修改 `Accept` 头，Payload 格式完全通用。
 
 <!-- 截图位置：HTTP Header 注入报错回显 -->
-![HTTP头注入报错效果](images/sql-http-header.png)
+![HTTP头注入报错效果](sql-http-header.png)
 
 #### 注意事项
 - 浏览器 JS 无法修改 `User-Agent`（属于禁止修改头），需通过 Burp Suite 抓包、curl 命令或浏览器开发者工具「编辑并重发」功能修改
@@ -235,7 +233,7 @@ kobe' and ascii(substr(database(),1,1))>100#
 ```
 
 <!-- 截图位置：布尔盲注恒真条件下的回显（真假两态只放一张） -->
-![布尔盲注恒真验证](images/sql-boolean-true.png)
+![布尔盲注恒真验证](sql-boolean-true.png)
 
 #### 注意事项
 - 必须以真实存在的用户名（如 `kobe`）为基准，否则 `and` 左侧恒假，无法判断条件
@@ -299,7 +297,7 @@ kobe%df' union select 1, database()#
 ```
 
 <!-- 截图位置：宽字节绕过成功后的回显（失败对照用文字说明即可） -->
-![宽字节注入成功效果](images/sql-widebyte-success.png)
+![宽字节注入成功效果](sql-widebyte-success.png)
 
 #### 注意事项
 - 浏览器输入框会将 `%` 二次编码，需通过 Burp 改包或 curl 命令发送真实字节
