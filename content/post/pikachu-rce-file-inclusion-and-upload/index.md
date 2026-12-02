@@ -11,7 +11,6 @@ tags:
     - 文件上传
     - 文件下载
     - Pikachu
-image: images/cover.jpg
 ---
 
 前三个模块偏“读”，后两个偏“写”，但它们最终都指向同一个结果：拿到服务器上的代码执行权。本文按 RCE → 文件包含 → 文件下载 → 文件上传 的顺序，记录每一关的后端逻辑、可用 payload、实测现象，以及几个真正卡住人的细节。
@@ -45,7 +44,7 @@ $result .= shell_exec('ping '.$ip);   // 直接拼接，零过滤
 Windows 用 `&` 串联命令，Linux 用 `;`、`|` 或 `&&`。
 
 <!-- 截图位置：RCE 命令执行，ping 结果之后追加输出 whoami 用户名 -->
-![RCE 命令执行 ping 与 whoami](images/rce-ping.png)
+![RCE 命令执行 ping 与 whoami](rce-ping.png)
 
 **一个环境坑**：Windows 的 ping 和 ipconfig 输出是 GBK 中文，页面按 UTF-8 渲染，中文会变成一串黑块乱码。这不影响判断，看英文即可——`TTL=128`、`Packets`、用户名都是 ASCII。
 
@@ -70,7 +69,7 @@ if(@!eval($_POST['txt'])){
 必须写完整 PHP 语句且以 `;` 结尾，少了分号直接语法错误。
 
 <!-- 截图位置：eval 关卡执行 phpinfo() 的输出，顶部可见 PHP Version 5.6.9 -->
-![eval 关卡执行 phpinfo()](images/rce-eval.png)
+![eval 关卡执行 phpinfo()](rce-eval.png)
 
 ### 1.3 危害与防御
 
@@ -116,7 +115,7 @@ for 16-bit app support [fonts] [extensions] [mci extensions] [files] [Mail] MAPI
 ```
 
 <!-- 截图位置：本地包含穿越 6 层目录读取 C:\Windows\win.ini，页顶输出 [fonts] 等内容 -->
-![本地文件包含读取 win.ini](images/fi-local.png)
+![本地文件包含读取 win.ini](fi-local.png)
 
 读源码需要 `php://filter`：
 
@@ -145,7 +144,7 @@ PHP 默认 `allow_url_include = Off`，页面会红字警告。临时开启后�
 **注意**：测试完成后要把 `allow_url_include` 改回 `Off` 并重启 `php-cgi`，否则等于给整站留了后门。
 
 <!-- 截图位置：远程包含执行成功，页面顶部输出 REMOTE_INCLUDE_SUCCESS -->
-![远程文件包含执行成功](images/fi-remote.png)
+![远程文件包含执行成功](fi-remote.png)
 
 ### 2.3 LFI 与 RFI 对比
 
@@ -203,7 +202,7 @@ DBPORT: 3306
 拿到这组信息相当于拿到数据库直连凭据。
 
 <!-- 截图位置：下载 config.inc.php 得到数据库连接配置，DBUSER/DBPW 均为 root -->
-![下载 config.inc.php 得到的数据库配置](images/download-config.png)
+![下载 config.inc.php 得到的数据库配置](download-config.png)
 
 ### 3.2 一个容易被误判的坑
 
@@ -240,7 +239,7 @@ document.querySelector('input[type=file]').removeAttribute('onchange')
 删掉校验绑定后重新选择文件即可上传，保存路径 `uploads/shell.php`。
 
 <!-- 截图位置：client check 删掉 onchange 后上传 php 成功，保存路径 uploads/shell.php -->
-![client check 绕过前端校验后上传成功](images/upload-client.png)
+![client check 绕过前端校验后上传成功](upload-client.png)
 
 **结论**：前端校验跑在攻击者机器上，等于没有。
 
@@ -264,7 +263,7 @@ curl -F "uploadfile=@shell.php;type=image/png" -F "submit=1" \
 上传成功，路径 `uploads/shell3.php`，访问直接执行。
 
 <!-- 截图位置：伪造 Content-Type 为 image/png 后上传 php 成功，保存路径 uploads/shell3.php -->
-![伪造 MIME 类型上传 php 成功](images/upload-mime.png)
+![伪造 MIME 类型上传 php 成功](upload-mime.png)
 
 **结论**：必须用 `finfo_file()` 读文件真实类型，不能信任 `$_FILES['type']`。
 
@@ -295,7 +294,7 @@ fi_local.php?filename=../../unsafeupload/uploads/2026/12/02/<随机名>.png&subm
 页面先输出一串 PNG 二进制乱码，末尾出现 `IMAGE_MARK_OK`。
 
 <!-- 截图位置：包含图片马后，页面先输出 PNG 二进制乱码，末尾出现 IMAGE_MARK_OK -->
-![包含图片马后 PHP 代码执行](images/upload-imagemark.png)
+![包含图片马后 PHP 代码执行](upload-imagemark.png)
 
 **为什么必须配合包含**：Web 服务器按扩展名决定是否交给 PHP 解析，`.png` 会被当静态图片直接返回，代码不执行。必须借 `include` 强制解析，链条才闭环。
 
