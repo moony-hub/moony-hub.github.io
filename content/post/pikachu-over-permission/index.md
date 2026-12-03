@@ -59,12 +59,12 @@ if(isset($_GET['submit']) && $_GET['username']!=null){
 正常查看自己的资料：
 
 <!-- 截图位置：lucy 登录后查看自己的个人信息 -->
-![lucy 查看自己的资料](images/op1-own.png)
+![lucy 查看自己的资料](op1-own.png)
 
 把参数换成 lili，同一个会话读到了别人的资料：
 
 <!-- 截图位置：仅改 username 参数，lucy 的会话读到了 lili 的手机、住址、邮箱 -->
-![改 username 参数后越权读取 lili 的资料](images/op1-other.png)
+![改 username 参数后越权读取 lili 的资料](op1-other.png)
 
 也可以用 F12 改隐藏域的 `value` 再点按钮，效果一样——服务端根本不看会话里的用户名。
 
@@ -124,7 +124,7 @@ if(!check_op2_login($link)){
 1. 用 `pikachu/000000` 登录，落地页是只读的用户中心，页头明写"您只有查看权限!"：
 
 <!-- 截图位置：普通用户 pikachu 登录后的用户中心，提示"您只有查看权限!" -->
-![普通用户登录后的只读用户中心](images/op2-user.png)
+![普通用户登录后的只读用户中心](op2-user.png)
 
 2. 直接访问 `op2_admin.php` —— 被 302 踢回登录页，说明列表页的 level 校验是有效的。
 3. 换成访问 `op2_admin_edit.php`，页面正常打开，直接出现"创建用户"表单。
@@ -133,7 +133,7 @@ if(!check_op2_login($link)){
 用 admin 登录后台核对，多出来的那条就是普通用户创建的：
 
 <!-- 截图位置：admin 登录后台，列表末尾出现普通用户越权创建的 op2test 账号 -->
-![普通用户越权创建的账号出现在 admin 后台列表](images/op2-admin.png)
+![普通用户越权创建的账号出现在 admin 后台列表](op2-admin.png)
 
 **为什么"看起来失败"**：插入成功后 `header("location:op2_admin.php")`，而这个页面会做 level 校验把普通用户踢走。跳转成功不等于业务失败，判断结果要看数据落没落库，不能只看页面。
 
